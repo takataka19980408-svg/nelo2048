@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#f7edd7">
+<meta name="description" content="合体するたびに猫が進化する 2048。こねこからライオン、そして伝説の猫へ。">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>ねこ2048｜王道進化ルート</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ctext y='52' font-size='52'%3E%F0%9F%90%BE%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@400;600&family=Yomogi&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="paper" aria-hidden="true">
+  <span class="paw p1">🐾</span>
+  <span class="paw p2">🐾</span>
+  <span class="paw p3">🐾</span>
+</div>
+
+<div class="app" id="app">
+
+  <header class="top">
+    <div class="brand">
+      <span class="brand-mark">🐾</span>
+      <div class="brand-text">
+        <h1>ねこ2048</h1>
+        <p>合体するたび、猫が進化。</p>
+      </div>
+    </div>
+    <div class="scores">
+      <div class="score">
+        <span>スコア</span>
+        <b id="score" aria-live="polite">0</b>
+      </div>
+      <div class="score best">
+        <span>ベスト</span>
+        <b id="best">0</b>
+      </div>
+    </div>
+  </header>
+
+  <section class="board-wrap" id="boardWrap">
+    <div class="trail" aria-hidden="true">
+      <span style="--r:-18deg;--s:14px;--o:.16;--x:9%;--y:4px">🐾</span>
+      <span style="--r:12deg;--s:19px;--o:.14;--x:30%;--y:26px">🐾</span>
+      <span style="--r:-6deg;--s:13px;--o:.12;--x:52%;--y:8px">🐾</span>
+      <span style="--r:22deg;--s:17px;--o:.15;--x:72%;--y:32px">🐾</span>
+      <span style="--r:-14deg;--s:12px;--o:.12;--x:88%;--y:6px">🐾</span>
+    </div>
+    <div class="board" id="board" role="application" aria-label="ねこ2048の盤面。スワイプか矢印キーで動かします。">
+      <div class="cells" id="cells" aria-hidden="true"></div>
+      <div class="tiles" id="tiles"></div>
+      <div class="board-fx" id="boardFx" aria-hidden="true"></div>
+    </div>
+  </section>
+
+  <section class="route" aria-label="進化ルート">
+    <div class="route-head">
+      <span>進化ルート</span>
+      <span id="routeHint">あと10匹</span>
+    </div>
+    <div class="route-list" id="routeList" aria-hidden="true"></div>
+  </section>
+
+  <section class="buddy" aria-label="いまの相棒と次の進化">
+    <div class="buddy-art" id="buddyArt" aria-hidden="true"></div>
+    <div class="buddy-body">
+      <div class="buddy-row">
+        <span class="kicker">いまの相棒</span>
+        <b id="buddyName">こねこ</b>
+      </div>
+      <p class="buddy-desc" id="buddyDesc">まだよちよち。でも目はもう相棒。</p>
+      <div class="buddy-bar"><i id="buddyBar"></i></div>
+      <div class="buddy-row sub">
+        <span id="buddyNext">つぎは 茶トラ</span>
+        <span id="dexCount">図鑑 1/12</span>
+      </div>
+    </div>
+  </section>
+
+  <nav class="bar" aria-label="操作">
+    <button class="btn" id="undoBtn" type="button" disabled>
+      <span class="ico">↩</span>1手もどす
+    </button>
+    <button class="btn" id="resetBtn" type="button">
+      <span class="ico">✎</span><span id="resetLabel">あたらしく</span>
+    </button>
+    <button class="btn danger-none" id="dexBtn" type="button">
+      <span class="ico">📖</span>図鑑
+    </button>
+  </nav>
+
+  <p class="hint">スワイプ / 矢印キー / WASD で うごかす</p>
+
+</div>
+
+<!-- ゲームオーバー -->
+<div class="overlay" id="overOverlay" role="dialog" aria-modal="true" aria-labelledby="overTitle" hidden>
+  <div class="card">
+    <div class="card-art" id="overArt" aria-hidden="true"></div>
+    <h2 id="overTitle">うごけなくなっちゃった</h2>
+    <p class="card-lead">でも、ここまで よくがんばった。<br><b id="overScore">0</b> 点／ベスト <b id="overBest">0</b></p>
+    <div class="card-actions">
+      <button class="btn primary" id="overUndo" type="button">↩ 1手もどす</button>
+      <button class="btn" id="overNew" type="button">✎ あたらしく</button>
+    </div>
+  </div>
+</div>
+
+<!-- 2048 初到達 -->
+<div class="overlay win" id="winOverlay" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="card">
+    <p class="card-kicker">2048 とうたつ！</p>
+    <div class="card-art big" id="winArt" aria-hidden="true"></div>
+    <h2 id="winTitle">ライオン、たんじょう。</h2>
+    <p class="card-lead">百獣の王が なかまになった。<br>このまま続けて、伝説の猫を目指す？</p>
+    <div class="card-actions">
+      <button class="btn primary" id="winKeep" type="button">🐾 このまま続ける</button>
+      <button class="btn" id="winNew" type="button">✎ あたらしく遊ぶ</button>
+    </div>
+  </div>
+</div>
+
+<!-- 図鑑 -->
+<div class="overlay" id="dexOverlay" role="dialog" aria-modal="true" aria-labelledby="dexTitle" hidden>
+  <div class="card dex-card">
+    <div class="dex-head">
+      <h2 id="dexTitle">ねこ図鑑</h2>
+      <button class="xbtn" id="dexClose" type="button" aria-label="閉じる">×</button>
+    </div>
+    <p class="dex-lead" id="dexLead">12匹の進化ルート。出会った猫が ここに並ぶよ。</p>
+    <div class="dex-grid" id="dexGrid"></div>
+  </div>
+</div>
+
+<noscript><p style="padding:16px;font-family:sans-serif">このゲームは JavaScript が必要です。</p></noscript>
+
+<script src="game-core.js"></script>
+<script src="cats.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
